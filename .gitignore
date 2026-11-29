@@ -1,0 +1,15 @@
+# Dependensi & hasil build
+node_modules/
+dist/
+
+# Data pribadi (memuat alamat rumah & nomor HP)
+*.pdf
+
+# Foto asli resolusi penuh (website memakai versi WebP di public/photos)
+src/assets/photos/original/
+
+# Lain-lain
+.DS_Store
+Thumbs.db
+*.log
+.env*
