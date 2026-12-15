@@ -1,14 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from '../lib/gsap'
 import { prefersReducedMotion } from '../hooks/useReducedMotion'
-import SplitReveal from './SplitReveal'
-import TiltCard from './TiltCard'
+import SpringText from './SpringText'
+import SwayCard from './SwayCard'
 import Cover from './Cover'
-import GhostText from './GhostText'
-import VerticalMarquee from './VerticalMarquee'
 import ProjectModal from './ProjectModal'
 import { ArrowUpRightIcon } from './Icons'
-import { marquee, projects } from '../data/content'
+import { projects } from '../data/content'
 
 export default function Projects() {
   const root = useRef(null)
@@ -45,18 +43,11 @@ export default function Projects() {
 
   return (
     <section className="section projects" id="proyek" data-section ref={root} aria-labelledby="proyek-title">
-      <GhostText text={projects.ghost} style={{ top: '4%', left: '-2%' }} />
-      <VerticalMarquee items={marquee} direction={-1} />
-      <div className="glow" style={{ top: '30%', left: '-25%', opacity: 0.35 }} aria-hidden="true" />
-
       <div className="container">
         <div className="section-head">
           <div>
-            <p className="eyebrow">01 / Proyek</p>
             <h2 className="h2" id="proyek-title">
-              <SplitReveal text={projects.title[0]} />
-              <br />
-              <SplitReveal text={projects.title[1]} className="accent" delay={0.08} />
+              <SpringText text={projects.title.join(' ')} />
             </h2>
           </div>
           <p className="lead">{projects.intro}</p>
@@ -65,7 +56,7 @@ export default function Projects() {
         <div className="projects__grid">
           {projects.items.map((p, i) => (
             <div className="pcard-wrap" key={p.id}>
-              <TiltCard
+              <SwayCard
                 as="button"
                 type="button"
                 className="pcard"
@@ -79,10 +70,8 @@ export default function Projects() {
                 </div>
                 <div className="pcard__shade" />
                 <div className="pcard__top">
-                  <span className="pcard__num">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="tag tag--lime">
-                    <span className="live-dot" style={{ background: 'var(--ink)', width: 6, height: 6 }} aria-hidden="true" />
-                    &nbsp;{p.badge}
+                  <span className="tag tag--accent">
+                    {p.badge}
                   </span>
                 </div>
                 <div className="pcard__body">
@@ -94,10 +83,7 @@ export default function Projects() {
                     {p.stack}
                   </span>
                 </div>
-                <span className="vlabel" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')} / {p.category}
-                </span>
-              </TiltCard>
+              </SwayCard>
             </div>
           ))}
         </div>

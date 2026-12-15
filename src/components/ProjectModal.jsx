@@ -71,7 +71,7 @@ export default function ProjectModal({ project, index, onClose }) {
           <Cover index={index} image={project.image} width={1280} height={800} alt={`Tampilan halaman utama ${project.title}`} />
         </div>
         <div className="modal__content">
-          <span className="tag tag--lime">{project.category}</span>
+          <span className="tag tag--accent">{project.category}</span>
           <h3 className="modal__title" id="modal-title">
             {project.title}
           </h3>

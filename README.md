@@ -1,28 +1,29 @@
-﻿# Portofolio 3D — Fadlan Iffat Inayat
+# Portofolio 3D — Fadlan Iffat Inayat
 
-Website portofolio pribadi yang interaktif dan bernuansa 3D. Temanya gelap dengan aksen neon lime, dibangun memakai React, Three.js, dan GSAP.
+Website portofolio pribadi yang hampir semua bagiannya bisa disentuh: kartu ID di ujung lanyard yang bisa ditarik dan dilempar, huruf yang tersibak, dan foto yang berayun di tali. Warnanya arang, hijau sage, dan putih hangat.
 
 **Demo:** [link-demo-nanti.vercel.app](#) <!-- ganti dengan link Vercel setelah deploy -->
 
-![Tampilan hero](public/photos/diri/diri-kampus-its.webp)
+![Tampilan hero](docs/hero.webp)
 
 ## Isi website
 
-- **Hero**: headline besar, foto dengan efek tilt 3D, statistik singkat, dan objek 3D yang ikut bergerak saat di-scroll.
+- **Hero**: kartu ID 3D dengan foto di ujung lanyard. Tarik, lempar, atau klik untuk membaliknya.
 - **Proyek Unggulan**: 4 website live (Sandy Olsson, Fadlan Photography, Sangatta, Fadlan Hiking) dengan detail di modal.
 - **Pengalaman & Pendidikan**: S1 Teknologi Informasi ITS, OSIS Bidang TIK, dan kepanitiaan event sekolah.
 - **Penghargaan**: 5 hasil lomba, dari tingkat kabupaten sampai nasional.
-- **Skill & Minat**: progress bar yang beranimasi saat di-scroll.
-- **Galeri "Lewat Lensa"**: hasil fotografi yang bisa digeser (drag + inersia).
-- **Kontak**: email, WhatsApp, LinkedIn, dan GitHub.
+- **Skill & Minat**: label yang jatuh bertumpuk, bisa dilempar, dan gravitasinya bisa dimatikan.
+- **Galeri "Lewat Lensa"**: foto yang dijepit di tali jemuran dan berayun saat digeser.
+- **Kontak**: email, WhatsApp, LinkedIn, dan GitHub, dengan kartu lanyard kedua.
 
 ## Efek & interaksi
 
-- Smooth scroll (Lenis) yang tersinkron dengan GSAP ScrollTrigger
-- Custom cursor, tombol magnetik, kartu tilt dengan glare
-- Reveal teks per kata, marquee yang bereaksi ke kecepatan scroll
-- Teks vertikal di sisi layar yang menunjukkan section aktif
-- Mendukung `prefers-reduced-motion`, responsif di HP dan desktop
+- Fisika tali, kartu, dan label ditulis sendiri (integrasi Verlet), tanpa library fisika
+- Tiap huruf judul punya pegas sendiri dan bereaksi ke kursor atau jari
+- Garis pemisah yang bergetar seperti senar saat dilewati
+- Pemilih warna tali yang mengganti warna aksen seluruh situs
+- Smooth scroll (Lenis), custom cursor, dan tombol magnetik
+- Mendukung `prefers-reduced-motion`, layar sentuh, dan browser tanpa WebGL
 
 ## Tech stack
 
@@ -38,7 +39,7 @@ npm run build    # hasil produksi ada di folder dist/
 
 ## Mengubah isi
 
-Semua teks ada di [`src/data/content.js`](src/data/content.js). Foto ada di `public/photos/`, dan screenshot proyek ada di `public/projects/`.
+Semua teks dan pilihan warna aksen (`accents`) ada di [`src/data/content.js`](src/data/content.js). Foto di kartu ID adalah `public/photos/diri/diri-kartu.webp` (latar transparan). Foto ada di `public/photos/`, dan screenshot proyek ada di `public/projects/`.
 
 ---
 

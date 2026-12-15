@@ -39,44 +39,48 @@ export const nav = [
 
 // Label section untuk teks vertikal di kanan layar (SideRail).
 export const sectionLabels = {
-  hero: 'INTRO',
-  proyek: 'PROYEK',
-  pengalaman: 'PENGALAMAN',
-  penghargaan: 'PENGHARGAAN',
-  skill: 'SKILL',
-  galeri: 'GALERI',
-  kontak: 'KONTAK',
+  hero: 'Intro',
+  proyek: 'Proyek',
+  pengalaman: 'Pengalaman',
+  penghargaan: 'Penghargaan',
+  skill: 'Skill',
+  galeri: 'Galeri',
+  kontak: 'Kontak',
 }
 
+// Pilihan warna tali & aksen. Yang pertama jadi bawaan.
+export const accents = [
+  { id: 'sage', label: 'Hijau sage', color: '#a9b8a0' },
+  { id: 'pasir', label: 'Pasir', color: '#d3bf9d' },
+  { id: 'terakota', label: 'Terakota', color: '#cf9f88' },
+]
+
 export const hero = {
-  lines: [
-    { text: 'Halo, saya' },
-    { text: person.firstName, accent: true },
-    { text: person.profession, outline: true },
-  ],
-  sub: 'Minat di kecerdasan buatan dan pengembangan web. Membangun dengan HTML, CSS, JavaScript, dan React, dan sudah beberapa kali diuji di kompetisi desain web nasional.',
+  role: 'Web Developer, mahasiswa Teknologi Informasi ITS',
   stats: [
-    { value: '5', label: 'Penghargaan lomba' },
-    { value: '10+', label: 'Website live di Vercel' },
-    { value: '3', label: 'Kompetisi web nasional' },
+    { value: '5', label: 'penghargaan lomba' },
+    { value: '10+', label: 'website live di Vercel' },
+    { value: '3', label: 'kompetisi web nasional' },
   ],
   primaryCta: 'Lihat Proyek',
   secondaryCta: 'Hubungi Saya',
-  floatingCard: { title: 'Sekarang', value: 'S1 Teknologi Informasi, ITS' },
-  photo: {
-    src: '/photos/diri/diri-kampus-its.webp',
-    width: 960,
-    height: 1280,
-    alt: 'Fadlan memakai jas almamater ITS, berdiri di jembatan kayu dekat kolam di depan gedung rektorat',
-  },
+  hint: { mouse: 'Tarik, lempar, atau klik kartunya', touch: 'Tarik, lempar, atau ketuk kartunya' },
+  accentLabel: 'Warna tali',
 }
 
-export const marquee = ['Web Development', 'UI/UX Design', 'HTML', 'CSS', 'JavaScript', 'React', 'Desain Grafis']
-export const marqueeAlt = ['Kecerdasan Buatan', 'Python', 'Fotografi', 'Hackathon']
+// Kartu ID yang tergantung di lanyard. Foto: PNG/WebP dengan latar transparan.
+export const idCard = {
+  photo: '/photos/diri/diri-kartu.webp',
+  alt: 'Foto Fadlan Iffat Inayat, menghadap kamera, memakai kemeja putih',
+  front: { title: person.name, lines: [person.profession, 'Teknologi Informasi ITS'] },
+  get back() {
+    return { title: 'Ada ide? Kabari saya.', lines: [contact.email, 'github.com/nnayyt7', person.location] }
+  },
+  strap: [person.name, person.profession],
+}
 
 export const projects = {
   title: ['Proyek', 'Unggulan'],
-  ghost: 'PROJECTS',
   intro: 'Empat situs yang sudah live. Deskripsi diambil dari isi situs dan repo GitHub-nya.',
   // image = screenshot desktop (modal), thumb = screenshot HP (kartu). null = cover generatif.
   items: [
@@ -163,7 +167,6 @@ export const projects = {
 
 export const experience = {
   title: ['Pengalaman', '& Pendidikan'],
-  ghost: 'JOURNEY',
   items: [
     {
       start: 'Agu 2026',
@@ -224,17 +227,15 @@ export const awards = {
 
 export const skills = {
   title: ['Skill', '& Minat'],
-  ghost: 'SKILLS',
+  pile: { on: 'Matikan gravitasi', off: 'Nyalakan gravitasi', hint: 'Lempar labelnya' },
   intro: 'Fondasi web yang sudah diuji di lomba nasional, plus dasar pemrograman yang terus diasah. Berikutnya: kecerdasan buatan.',
-  // PLACEHOLDER: CV/resume tidak mencantumkan level. Angka level (0-100) hanya
-  // mengatur panjang bar dan TIDAK ditampilkan. Sesuaikan dengan penilaianmu.
   items: [
-    { name: 'HTML & CSS', proof: 'Hackathon & 2 kompetisi web nasional', level: 85 },
-    { name: 'Web & UI Design', proof: 'Peringkat 4 WDC UPI', level: 80 },
-    { name: 'JavaScript', proof: 'Landing page interaktif', level: 70 },
-    { name: 'React', proof: 'Dasar', level: 55 },
-    { name: 'Python, C, C++', proof: 'Dasar', level: 45 },
-    { name: 'Fotografi & Videografi', proof: 'Juara 1 FLS3N & lomba video', level: 82 },
+    { name: 'HTML & CSS', proof: 'Hackathon & 2 kompetisi web nasional' },
+    { name: 'Web & UI Design', proof: 'Peringkat 4 WDC UPI' },
+    { name: 'JavaScript', proof: 'Landing page interaktif' },
+    { name: 'React', proof: 'Dasar' },
+    { name: 'Python, C, C++', proof: 'Dasar' },
+    { name: 'Fotografi & Videografi', proof: 'Juara 1 FLS3N & lomba video' },
   ],
   interests: ['Kecerdasan Buatan', 'Pengembangan Web', 'Riset & Eksplorasi Masalah'],
   softSkills: ['Kerja tim', 'Komunikatif', 'Bertanggung jawab', 'Atur waktu', 'Cepat beradaptasi'],
@@ -242,7 +243,6 @@ export const skills = {
 
 export const gallery = {
   title: ['Lewat', 'Lensa'],
-  ghost: 'GALLERY',
   note: { eyebrow: 'Juara 1 FLS3N Fotografi', text: 'Hasil jepretan saya. Foto terakhir: giliran saya di depan kamera.' },
   // Hasil fotografi Fadlan (urutan bisa diubah, caption & alt bebas diedit)
   items: [
@@ -268,7 +268,6 @@ export const gallery = {
 }
 
 export const contact = {
-  ghost: 'CONTACT',
   heading: ['Ada proyek?', 'Mari ngobrol.'],
   sub: 'Terbuka untuk magang, kolaborasi proyek web, dan tim lomba.',
   email: 'fadlannayat@gmail.com', // dari resume (CV lama memakai fadlanf938@gmail.com)
@@ -279,10 +278,4 @@ export const contact = {
   ],
   // Tombol utama: chat WhatsApp
   whatsapp: { label: 'Chat WhatsApp', url: 'https://wa.me/6285750197549' },
-}
-
-// Model 3D opsional: taruh GLB di public/models lalu isi path-nya.
-// Kalau null, website memakai objek prosedural (kubus glossy + wireframe lime).
-export const model3d = {
-  url: null, // contoh: '/models/hero.glb'
 }

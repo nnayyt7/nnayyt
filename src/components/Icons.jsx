@@ -9,14 +9,6 @@ const base = {
   focusable: 'false',
 }
 
-export const StarIcon = (p) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...p}>
-    <path
-      fill="currentColor"
-      d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z"
-    />
-  </svg>
-)
 export const ArrowIcon = (p) => (
   <svg {...base} {...p}>
     <path d="M5 12h14M13 6l6 6-6 6" />
@@ -48,21 +40,10 @@ export const MailIcon = (p) => (
     <path d="m3 7 9 6 9-6" />
   </svg>
 )
-export const DownloadIcon = (p) => (
-  <svg {...base} {...p}>
-    <path d="M12 4v12M6 11l6 6 6-6M5 20h14" />
-  </svg>
-)
 export const PinIcon = (p) => (
   <svg {...base} {...p}>
     <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z" />
     <circle cx="12" cy="9.5" r="2.5" />
-  </svg>
-)
-export const CapIcon = (p) => (
-  <svg {...base} {...p}>
-    <path d="M2 9l10-5 10 5-10 5L2 9Z" />
-    <path d="M6 11v5c3 2 9 2 12 0v-5" />
   </svg>
 )
 export const LinkedInIcon = (p) => (

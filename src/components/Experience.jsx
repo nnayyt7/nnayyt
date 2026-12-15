@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from '../lib/gsap'
 import { prefersReducedMotion } from '../hooks/useReducedMotion'
-import SplitReveal from './SplitReveal'
-import GhostText from './GhostText'
+import SpringText from './SpringText'
+import StringLine from './StringLine'
+import SwayCard from './SwayCard'
 import { PinIcon } from './Icons'
 import { experience } from '../data/content'
 
@@ -13,7 +14,7 @@ export default function Experience() {
     const reduced = prefersReducedMotion()
     const ctx = gsap.context(() => {
       gsap.utils.toArray('.exp__row').forEach((row) => {
-        gsap.from(row.children, {
+        gsap.from(row.querySelectorAll(':scope > :not(.string)'), {
           opacity: 0,
           y: reduced ? 0 : 40,
           duration: 1,
@@ -45,17 +46,11 @@ export default function Experience() {
 
   return (
     <section className="section" id="pengalaman" data-section ref={root} aria-labelledby="exp-title">
-      <GhostText text={experience.ghost} vertical style={{ right: '2%', top: '0%' }} shift={10} />
-      <div className="glow" style={{ top: '10%', right: '-30%', opacity: 0.3 }} aria-hidden="true" />
-
       <div className="container">
         <div className="section-head">
           <div>
-            <p className="eyebrow">02 / Perjalanan</p>
             <h2 className="h2" id="exp-title">
-              <SplitReveal text={experience.title[0]} />
-              <br />
-              <SplitReveal text={experience.title[1]} className="accent" delay={0.08} />
+              <SpringText text={experience.title.join(' ')} />
             </h2>
           </div>
         </div>
@@ -68,16 +63,17 @@ export default function Experience() {
                 <small>sampai {e.end}</small>
               </div>
               <div>
-                <h3 className="exp__title">{e.title}</h3>
+                <SpringText as="h3" className="exp__title" text={e.title} />
                 <p className="exp__org">{e.org}</p>
                 <p className="exp__note">{e.note}</p>
               </div>
               <div className="exp__side">
-                <span className="tag tag--lime">{e.badge}</span>
+                <span className="tag tag--accent">{e.badge}</span>
                 <span className="exp__loc">
                   <PinIcon /> {e.location}
                 </span>
               </div>
+              <StringLine />
             </li>
           ))}
         </ol>
@@ -85,10 +81,12 @@ export default function Experience() {
         <dl className="highlights">
           {experience.highlights.map((h) => (
             <div className="highlight" key={h.label}>
-              <dt className="highlight__label">{h.label}</dt>
-              <dd className="highlight__value" data-value={h.value} style={{ margin: 0 }}>
-                {h.value}
-              </dd>
+              <SwayCard className="highlight__card">
+                <dt className="highlight__label">{h.label}</dt>
+                <dd className="highlight__value" data-value={h.value}>
+                  {h.value}
+                </dd>
+              </SwayCard>
             </div>
           ))}
         </dl>

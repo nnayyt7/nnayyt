@@ -1,164 +1,181 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { gsap } from '../lib/gsap'
+import { visibleTick } from '../lib/visibleTick'
+import { scrollState } from '../hooks/useLenis'
+import { mouse, mouseVelocity } from '../hooks/useMouse'
 import { prefersReducedMotion } from '../hooks/useReducedMotion'
-import SplitReveal from './SplitReveal'
-import GhostText from './GhostText'
+import SpringText from './SpringText'
 import { ArrowIcon, ArrowLeftIcon } from './Icons'
 import { gallery } from '../data/content'
 
-/** Galeri geser horizontal: drag + inersia, gambar ber-parallax di dalam kartu. */
+const LINE_Y = 46 // tinggi tali di ujung layar (px dari atas viewport galeri)
+
+/**
+ * Foto cetak yang dijepit di tali jemuran, seperti di kamar gelap. Tali melendut
+ * di tengah layar; tiap foto adalah bandul yang berayun mengikuti geseran.
+ */
 export default function Gallery() {
-  const root = useRef(null)
   const viewport = useRef(null)
   const track = useRef(null)
+  const line = useRef(null)
   const api = useRef({ nudge: () => {} })
 
   useEffect(() => {
     const vp = viewport.current
     const tr = track.current
     const reduced = prefersReducedMotion()
-    const imgs = [...tr.querySelectorAll('img')]
-    const cards = [...tr.children]
+    const prints = [...tr.children].map((node, i) => ({ node, left: 0, w: 0, h: 0, a: 0, v: 0, k: 0.011 + (i % 4) * 0.0012 }))
+    let vw = 0
+    let min = 0
     let x = 0
     let target = 0
-    let min = 0
-    let dragging = false
-    let startX = 0
-    let startTarget = 0
-    let lastX = 0
-    let vel = 0
-    let moved = 0
+    let drag = null
 
     const measure = () => {
-      min = Math.min(0, vp.clientWidth - tr.scrollWidth)
+      vw = vp.clientWidth
+      min = Math.min(0, vw - tr.scrollWidth)
       target = gsap.utils.clamp(min, 0, target)
+      prints.forEach((p) => {
+        p.left = p.node.offsetLeft
+        p.w = p.node.offsetWidth
+        p.h = p.node.offsetHeight
+      })
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(vp)
     ro.observe(tr)
 
-    const setX = gsap.quickSetter(tr, 'x', 'px')
-    const setters = imgs.map((img) => gsap.quickSetter(img, 'x', 'px'))
-
     const down = (e) => {
-      if (e.button !== undefined && e.button !== 0) return
-      dragging = true
-      moved = 0
-      startX = lastX = e.clientX
-      startTarget = target
-      vel = 0
-      vp.setPointerCapture?.(e.pointerId)
+      if (e.button) return
+      drag = { x: e.clientX, from: target, last: e.clientX, v: 0 }
+      vp.setPointerCapture(e.pointerId)
     }
     const move = (e) => {
-      if (!dragging) return
-      const dx = e.clientX - startX
-      moved = Math.max(moved, Math.abs(dx))
-      vel = e.clientX - lastX
-      lastX = e.clientX
-      // tahanan karet di ujung
-      let t = startTarget + dx
-      if (t > 0) t *= 0.35
+      if (!drag) return
+      drag.v = e.clientX - drag.last
+      drag.last = e.clientX
+      let t = drag.from + e.clientX - drag.x
+      if (t > 0) t *= 0.35 // tahanan karet di ujung
       if (t < min) t = min + (t - min) * 0.35
       target = t
     }
     const up = () => {
-      if (!dragging) return
-      dragging = false
-      target = gsap.utils.clamp(min, 0, target + vel * 14)
+      if (!drag) return
+      target = gsap.utils.clamp(min, 0, target + drag.v * 14)
+      drag = null
     }
-
     vp.addEventListener('pointerdown', down)
-    window.addEventListener('pointermove', move, { passive: true })
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
+    vp.addEventListener('pointermove', move)
+    vp.addEventListener('pointerup', up)
+    vp.addEventListener('pointercancel', up)
 
-    const tick = (_t, dt) => {
-      const f = Math.min(dt / 16.67, 3)
-      const ease = dragging ? 0.25 : 0.075
-      x += (target - x) * ease * f
-      if (Math.abs(target - x) < 0.05) x = target
-      setX(x)
-      if (reduced) return
-      const vw = window.innerWidth
-      cards.forEach((c, i) => {
-        if (!setters[i]) return
-        const r = c.getBoundingClientRect()
-        const center = r.left + r.width / 2
-        setters[i](((center - vw / 2) / vw) * -40)
-      })
-    }
-    gsap.ticker.add(tick)
+    let vel = 0
+    const stop = visibleTick(vp, (f, time) => {
+      const prev = x
+      x += (target - x) * Math.min((drag ? 0.25 : 0.075) * f, 1)
+      const nextVel = (x - prev) / f
+      const jerk = nextVel - vel
+      vel = nextVel
+      tr.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`
+
+      const sag = Math.min(vw * 0.045, 46)
+      const ropeY = (sx) => {
+        const t = gsap.utils.clamp(-0.4, 1.4, sx / vw)
+        const wave = reduced ? 0 : Math.sin(time * 1.1 + t * 5) * 2.2
+        return LINE_Y + sag * 4 * t * (1 - t) + wave
+      }
+      const o = vp.getBoundingClientRect()
+      const mx = mouse.x - o.left
+      const my = mouse.y - o.top
+      const mv = mouseVelocity().vx
+      for (const p of prints) {
+        const cx = p.left + p.w / 2 + x
+        if (cx < -p.w * 1.5 || cx > vw + p.w * 1.5) continue
+        const y = ropeY(cx)
+        if (!reduced) {
+          p.v -= jerk * 0.07 + vel * 0.0016 * f
+          p.v += scrollState.velocity * 0.0018 * f * (p.k > 0.013 ? 1 : -1)
+          if (!drag && Math.abs(mx - cx) < p.w / 2 && my > y && my < y + p.h) p.v -= mv * 0.012 * ((my - y) / p.h) * f
+          p.v = (p.v - p.a * p.k * f) * 0.982 ** f
+          p.a = gsap.utils.clamp(-28, 28, p.a + p.v * f)
+        }
+        p.node.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotate(${p.a.toFixed(3)}deg)`
+      }
+      let d = ''
+      for (let i = 0; i <= 24; i++) d += `${i ? 'L' : 'M'}${((vw * i) / 24).toFixed(1)} ${ropeY((vw * i) / 24).toFixed(1)}`
+      line.current.setAttribute('d', d)
+    })
+
+    // foto berada di track yang digeser transform, jadi muat semuanya begitu galeri mendekat
+    const load = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        tr.querySelectorAll('img').forEach((img) => (img.loading = 'eager'))
+        load.disconnect()
+      },
+      { rootMargin: '1200px' },
+    )
+    load.observe(vp)
 
     api.current.nudge = (dir) => {
-      const step = (cards[0]?.offsetWidth || 300) + 18
+      const step = (prints[1]?.w || 300) + 30
       target = gsap.utils.clamp(min, 0, target - dir * step)
     }
 
     return () => {
-      gsap.ticker.remove(tick)
+      stop()
+      load.disconnect()
       ro.disconnect()
       vp.removeEventListener('pointerdown', down)
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
+      vp.removeEventListener('pointermove', move)
+      vp.removeEventListener('pointerup', up)
+      vp.removeEventListener('pointercancel', up)
     }
   }, [])
 
-  useLayoutEffect(() => {
-    const reduced = prefersReducedMotion()
-    const ctx = gsap.context(() => {
-      gsap.from('.gcard', {
-        opacity: 0,
-        x: reduced ? 0 : 120,
-        duration: 1.2,
-        ease: 'expo.out',
-        stagger: 0.08,
-        scrollTrigger: { trigger: '.gallery__viewport', start: 'top 85%', once: true },
-      })
-    }, root)
-    return () => ctx.revert()
-  }, [])
-
   return (
-    <section className="section gallery" id="galeri" data-section ref={root} aria-labelledby="galeri-title">
-      <GhostText text={gallery.ghost} style={{ top: '6%', right: '-6%' }} shift={-14} />
-      <div className="container">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">05 / Fotografi</p>
-            <h2 className="h2" id="galeri-title">
-              <SplitReveal text={gallery.title[0]} /> <SplitReveal text={gallery.title[1]} className="accent" delay={0.08} />
-            </h2>
-          </div>
-          <div className="gallery__controls">
-            <button className="icon-btn" aria-label="Foto sebelumnya" onClick={() => api.current.nudge(-1)}>
-              <ArrowLeftIcon />
-            </button>
-            <button className="icon-btn" aria-label="Foto berikutnya" onClick={() => api.current.nudge(1)}>
-              <ArrowIcon />
-            </button>
-          </div>
+    <section className="section gallery" id="galeri" data-section aria-labelledby="galeri-title">
+      <div className="container section-head">
+        <div>
+          <h2 className="h2" id="galeri-title">
+            <SpringText text={gallery.title.join(' ')} />
+          </h2>
+          <p className="lead">
+            {gallery.note.text} {gallery.note.eyebrow}.
+          </p>
+        </div>
+        <div className="gallery__controls">
+          <button className="icon-btn" aria-label="Foto sebelumnya" onClick={() => api.current.nudge(-1)}>
+            <ArrowLeftIcon />
+          </button>
+          <button className="icon-btn" aria-label="Foto berikutnya" onClick={() => api.current.nudge(1)}>
+            <ArrowIcon />
+          </button>
         </div>
       </div>
 
-      <div className="gallery__viewport" ref={viewport} data-cursor-label="Drag">
+      <div className="gallery__viewport" ref={viewport} data-cursor-label="Geser">
+        <svg className="gallery__line" width="100%" height="120" aria-hidden="true">
+          <path ref={line} fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
         <ul className="gallery__track" ref={track}>
-          <li className="gcard gcard--note">
-            <span className="eyebrow" style={{ color: 'var(--ink)' }}>
-              {gallery.note.eyebrow}
-            </span>
-            <p>{gallery.note.text}</p>
-          </li>
-          {[...gallery.items, ...gallery.self].map((g, i) => (
-            <li className={`gcard ${g.width / g.height > 1.2 ? 'gcard--wide' : ''}`} key={g.src}>
-              <figure style={{ height: '100%' }}>
-                <img src={g.src} width={g.width} height={g.height} alt={g.alt} loading="lazy" decoding="async" draggable="false" />
+          {[...gallery.items, ...gallery.self].map((g) => (
+            <li className={`print ${g.width / g.height > 1.2 ? 'print--wide' : ''}`} key={g.src}>
+              <span className="print__clip" aria-hidden="true" />
+              <figure>
+                <img
+                  src={g.src}
+                  width={g.width}
+                  height={g.height}
+                  style={{ aspectRatio: `${g.width} / ${g.height}` }}
+                  alt={g.alt}
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                />
                 <figcaption>{g.caption}</figcaption>
               </figure>
-              <span className="vlabel" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')} / {g.caption}
-              </span>
             </li>
           ))}
         </ul>
